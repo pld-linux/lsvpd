@@ -8,13 +8,13 @@
 Summary:	VPD/hardware inventory utilities for Linux
 Summary(pl.UTF-8):	Narzędzia do inwentaryzacji VPD/sprzętu dla Linuksa
 Name:		lsvpd
-Version:	1.7.15
-Release:	2
+Version:	1.7.18
+Release:	1
 License:	GPL v2+ with librtas exception
 Group:		Applications/System
 #Source0Download: https://github.com/power-ras/lsvpd/tags
 Source0:	https://github.com/power-ras/lsvpd/archive/v%{version}/%{name}-%{version}.tar.gz
-# Source0-md5:	7da3af9d12a6ef5676c1f7c1f32e8238
+# Source0-md5:	08235f8496792328419b81f1cc434ee8
 Source1:	vpdupdater.init
 Source2:	vpdupdater.sysconfig
 # from libvpd sources
@@ -25,7 +25,7 @@ URL:		https://github.com/power-ras/lsvpd
 BuildRequires:	autoconf >= 2.69
 BuildRequires:	automake
 %{?with_rtas:BuildRequires:	librtas-devel}
-BuildRequires:	libstdc++-devel
+BuildRequires:	libstdc++-devel >= 6:4.7
 BuildRequires:	libtool >= 2:2.0
 BuildRequires:	libvpd-cxx-devel >= 2.2.9
 BuildRequires:	rpmbuild(macros) >= 1.268
@@ -37,7 +37,7 @@ Requires(post):	/sbin/ldconfig
 Requires:	/lib/hwdata/pci.ids
 Requires:	/lib/hwdata/usb.ids
 Requires:	hwdata >= 0.243-5
-Requires:	libvpd-cxx >= 2.2.9
+Requires:	libvpd-cxx%{?_isa} >= 2.2.9
 Requires:	rc-scripts
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -67,11 +67,10 @@ wypisuje poziomy mikrokodu i firmware'u.
 
 %build
 %{__libtoolize}
-%{__aclocal}
+%{__aclocal} -I m4
 %{__autoconf}
 %{__autoheader}
 %{__automake}
-export CXXFLAGS="%{rpmcxxflags} -std=c++11"
 %configure \
 	%{!?with_rtas:ac_cv_lib_rtas_rtas_get_vpd=no}
 %{__make}
@@ -80,7 +79,8 @@ export CXXFLAGS="%{rpmcxxflags} -std=c++11"
 rm -rf $RPM_BUILD_ROOT
 
 %{__make} install \
-	DESTDIR=$RPM_BUILD_ROOT
+	DESTDIR=$RPM_BUILD_ROOT \
+	systemdunitdir=%{systemdunitdir}
 
 install -D -p %{SOURCE1} $RPM_BUILD_ROOT/etc/rc.d/init.d/vpdupdater
 install -D -p %{SOURCE2} $RPM_BUILD_ROOT/etc/sysconfig/vpdupdater
@@ -119,6 +119,7 @@ fi
 %attr(754,root,root) /etc/rc.d/init.d/vpdupdater
 %config(noreplace) %verify(not md5 mtime size) /etc/sysconfig/vpdupdater
 /lib/udev/rules.d/90-vpdupdate.rules
+%{systemdunitdir}/vpdupdate.service
 %dir /var/lib/lsvpd
 %{_mandir}/man8/lscfg.8*
 %{_mandir}/man8/lsmcode.8*
