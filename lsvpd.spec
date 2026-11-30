@@ -9,7 +9,7 @@ Summary:	VPD/hardware inventory utilities for Linux
 Summary(pl.UTF-8):	Narzędzia do inwentaryzacji VPD/sprzętu dla Linuksa
 Name:		lsvpd
 Version:	1.7.15
-Release:	1
+Release:	2
 License:	GPL v2+ with librtas exception
 Group:		Applications/System
 #Source0Download: https://github.com/power-ras/lsvpd/tags
